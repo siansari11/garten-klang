@@ -355,6 +355,30 @@
   .product-example p{margin:0;color:var(--muted)}
   .product-example strong{color:var(--accent)}
 
+  /* Produkt-Foto: Upload, Vorschau, Link */
+  .photo-box{border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;
+    padding:18px;margin-top:18px;background:color-mix(in srgb,var(--accent) 4%,#fff);transition:background .2s,border-color .2s}
+  .photo-box.drag-over{border-color:var(--gold);background:#fff8df}
+  .photo-box h4{margin:0 0 6px;color:var(--accent);font-size:1.15rem}
+  .photo-box>p{margin:0 0 14px;color:var(--muted)}
+  .photo-preview{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+  .photo-thumb{width:170px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;flex:0 0 auto;
+    background:color-mix(in srgb,var(--accent) 12%,var(--bg));display:grid;place-items:center;font-size:3rem}
+  .photo-thumb img{width:100%;height:100%;object-fit:cover}
+  .photo-status{flex:1;min-width:220px;font-weight:650;color:var(--ink)}
+  .photo-status .ok{color:#14532d}
+  .photo-status .warn{color:#7a4a00}
+  .photo-status .err{color:#7f1d1d}
+  .photo-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .photo-upload-btn{font-size:1.12rem;padding:16px 26px;min-height:3.6rem}
+  .photo-help{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+  .photo-help summary{cursor:pointer;font-weight:800;color:var(--accent);padding:12px 0;font-size:1.05rem}
+  .photo-help ol{margin:4px 0 14px;padding-left:1.35em}
+  .photo-help li{margin-bottom:8px}
+  .photo-link-row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:8px}
+  .photo-link-row input{flex:1 1 260px}
+  .product-photo-link{width:100%;margin-bottom:12px}
+
   @media (max-width:820px){
     .strip{grid-template-columns:1fr}
     .about,.contact{grid-template-columns:1fr}
@@ -375,6 +399,10 @@
     .svc-panel-body{padding:2px 18px 22px 18px}
     .products{grid-template-columns:1fr}
     .product-editor{padding:18px}
+    .photo-box{padding:16px}
+    .photo-thumb{width:100%}
+    .photo-status{min-width:0}
+    .photo-upload-btn{width:100%}
     .intro{height:min(58vh,500px)}
     .intro-message{bottom:7%}
   }
@@ -650,7 +678,7 @@ Montag bis Donnerstag: geschlossen</p>
       <div class="row">
         <button type="button" class="btn btn-call" id="addProductBtn">➕ Produkt hinzufügen</button>
       </div>
-      <p class="small-note">Tipp: Ein Foto ist nicht nötig – ohne Foto zeigt die Website ein freundliches Blatt-Symbol. Wenn Sie ein Foto möchten, fügen Sie den Internet-Link (Adresse) zum Bild ein, zum Beispiel von Ihrer Facebook-Seite. Preis können Sie frei schreiben, z. B. „12,50 €“, „ab 9 €“ oder leer lassen für „Preis auf Anfrage“.</p>
+      <p class="small-note">Tipp: Ein Foto ist nicht nötig – ohne Foto zeigt die Website ein freundliches Blatt-Symbol. Am einfachsten und zuverlässigsten ist <strong>„📷 Foto hochladen“</strong> bei jedem Produkt: Foto vom Handy oder Computer auswählen, fertig – verkleinert wird es automatisch. Auch Fotos aus Google Fotos oder Instagram gehen so (Anleitung steht bei jedem Produkt). Ein Foto-Link ist möglich, kann aber aufhören zu funktionieren, wenn das Foto dort privat gestellt wird. Preis können Sie frei schreiben, z. B. „12,50 €“, „ab 9 €“ oder leer lassen für „Preis auf Anfrage“.</p>
     </div>
 
     <div class="admin-card">
@@ -708,6 +736,7 @@ Montag bis Donnerstag: geschlossen</p>
       <li><strong>Auf dem Gerät:</strong> Nach dem Anmelden bleibt der Schlüssel nur in diesem Browser gespeichert. Mit „Schlüssel entfernen / abmelden“ wird er gelöscht.</li>
       <li><strong>Speichern:</strong> Gespeicherte Einstellungen landen in der Datei <code>settings.json</code> und sind nach etwa einer Minute für alle Besucher sichtbar.</li>
       <li><strong>Produkte:</strong> Produkte werden oben unter „Produkte zum Bestellen“ gepflegt und mit denselben Einstellungen gespeichert. Bestellungen kommen als WhatsApp-Nachricht aufs Handy – es gibt keinen Warenkorb und keine Online-Bezahlung.</li>
+      <li><strong>Produkt-Fotos:</strong> „📷 Foto hochladen“ ist der zuverlässige Weg – das Foto wird automatisch verkleinert und beim Speichern mit dem Familien-Schlüssel sicher auf die Website geladen. Ohne Schlüssel wird nichts hochgeladen, das Foto ist dann nur eine Vorschau auf diesem Gerät. Fotos aus Google Fotos oder Instagram zuerst auf dem Gerät speichern und dann hochladen (Anleitung bei jedem Produkt). Ein eingefügter Foto-Link kann aufhören zu funktionieren, wenn das Foto dort privat gestellt oder gelöscht wird.</li>
       <li><strong>Kostenlos:</strong> Die Website läuft auf GitHub Pages. Es gibt keine Rechnung und nichts zu verlängern.</li>
       <li><strong>Kaputt machen geht kaum:</strong> „Änderungen verwerfen“ stellt die zuletzt gespeicherte Fassung wieder her; „Auf Standard zurücksetzen“ bereitet die ursprüngliche Fassung als Vorschau vor.</li>
     </ul>
@@ -775,26 +804,60 @@ Montag bis Donnerstag: geschlossen</p>
     if(typeof value!=="string")return "";
     var url=value.trim().slice(0,500);
     if(!url)return "";
+    /* Hochgeladene Produkt-Fotos liegen im Repository unter images/products/ */
+    if(/^images\/products\/[A-Za-z0-9][A-Za-z0-9._-]*\.(jpg|jpeg|png|webp)$/i.test(url))return url;
     try{
       var parsed=new URL(url);
       if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return "";
       return parsed.href;
     }catch(e){return "";}
   }
+  function cleanLinkUrl(value){
+    if(typeof value!=="string")return "";
+    var url=value.trim().slice(0,500);
+    if(!url)return "";
+    try{
+      var parsed=new URL(url);
+      if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return "";
+      return parsed.href;
+    }catch(e){return "";}
+  }
+  /* Erkennt, was in das Foto-Link-Feld eingefügt wurde:
+     Instagram-Beitrag, Google-Fotos-Link oder ein direkter Bild-Link. */
+  function classifyPhotoLink(value){
+    var url=cleanLinkUrl(value);
+    if(!url)return{kind:"invalid",url:""};
+    var host="",path="";
+    try{var parsed=new URL(url);host=parsed.hostname.toLowerCase();path=parsed.pathname;}catch(e){return{kind:"invalid",url:""};}
+    if(/(^|\.)instagram\.com$/.test(host)&&/^\/(p|reel|reels)\//.test(path))return{kind:"instagram",url:url};
+    if(host==="photos.app.goo.gl"||(host==="photos.google.com"&&/^\/(share|album)\//.test(path))){
+      return{kind:"googlephotos",url:url};
+    }
+    return{kind:"direct",url:url};
+  }
+  function photoLinkLabel(url){
+    var kind=classifyPhotoLink(url).kind;
+    if(kind==="instagram")return"📷 Foto auf Instagram ansehen";
+    if(kind==="googlephotos")return"📷 Foto auf Google Fotos ansehen";
+    return"📷 Foto ansehen";
+  }
   function sanitizeProducts(input){
     if(!Array.isArray(input))return [];
     return input.slice(0,60).map(function(item){
       var p=(item&&typeof item==="object")?item:{};
-      return {
+      var out={
         name:typeof p.name==="string"?p.name.slice(0,80):"",
         description:typeof p.description==="string"?p.description.slice(0,300):"",
         price:typeof p.price==="string"?p.price.slice(0,40):"",
         priceNote:typeof p.priceNote==="string"?p.priceNote.slice(0,60):"",
         image:cleanImageUrl(p.image),
+        imageLink:cleanLinkUrl(p.imageLink),
         badge:typeof p.badge==="string"?p.badge.slice(0,30):"",
         availability:(p.availability==="lager"||p.availability==="vorbestellen")?p.availability:"",
         visible:p.visible!==false
       };
+      if(typeof p.id==="string"&&/^[A-Za-z0-9-]{1,40}$/.test(p.id))out.id=p.id;
+      return out;
     });
   }
   function sanitizeSettings(input){
@@ -852,7 +915,16 @@ Montag bis Donnerstag: geschlossen</p>
   function themeById(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i];return THEMES[0];}
   function themeFor(s){return themeById(s.theme==="auto"?autoThemeId(new Date()):s.theme);}
   function currentTheme(){return themeFor(settings);}
-  function isDirty(){return JSON.stringify(draftSettings)!==JSON.stringify(publicSettings);}
+  /* Ausgewählte, aber noch nicht gespeicherte Produkt-Fotos.
+     Sie leben nur auf diesem Gerät (Vorschau) und werden erst beim
+     Speichern mit Familien-Schlüssel ins Repository hochgeladen. */
+  var pendingPhotos={};
+  var photoProcessing=0;
+  function hasPendingPhotos(){return Object.keys(pendingPhotos).length>0;}
+  function pendingFor(p){return(p&&p.id&&pendingPhotos[p.id])||null;}
+  function isDirty(){
+    return hasPendingPhotos()||JSON.stringify(draftSettings)!==JSON.stringify(publicSettings);
+  }
 
   /* ---------- Refined ambient particles ---------- */
   var canvas=document.getElementById("particles"),ctx=canvas.getContext("2d");
@@ -1086,21 +1158,28 @@ Montag bis Donnerstag: geschlossen</p>
       var card=document.createElement("article");card.className="product";
 
       var media=document.createElement("div");media.className="product-media";
-      function showPlaceholder(){
-        media.textContent="";
-        var ph=document.createElement("span");ph.className="placeholder";
-        ph.setAttribute("aria-hidden","true");ph.textContent="🌿";
-        media.appendChild(ph);
-        if(p.badge.trim())media.appendChild(badgeEl);
-      }
       var badgeEl=null;
       if(p.badge.trim()){
         badgeEl=document.createElement("span");badgeEl.className="product-badge";
         badgeEl.textContent=p.badge.trim();
       }
-      if(p.image){
+      function showPlaceholder(){
+        media.textContent="";
+        var ph=document.createElement("span");ph.className="placeholder";
+        ph.setAttribute("aria-hidden","true");
+        ph.textContent=p.imageLink?"📷":"🌿";
+        media.appendChild(ph);
+        if(badgeEl)media.appendChild(badgeEl);
+      }
+      /* Vorschau eines frisch ausgewählten Fotos (noch nicht hochgeladen)
+         hat Vorrang vor dem gespeicherten Bild. */
+      var pending=pendingFor(p);
+      var imgSrc=pending?pending.dataUrl:p.image;
+      if(imgSrc){
         var img=document.createElement("img");
-        img.src=p.image;img.alt=p.name.trim();img.loading="lazy";
+        img.src=imgSrc;img.alt=p.name.trim();img.loading="lazy";
+        /* Lädt ein Link-Foto nicht (z. B. privat gestellt), zeigen wir
+           ein freundliches Symbol statt eines kaputten Bildes. */
         img.addEventListener("error",showPlaceholder);
         media.appendChild(img);
         if(badgeEl)media.appendChild(badgeEl);
@@ -1136,6 +1215,15 @@ Montag bis Donnerstag: geschlossen</p>
         priceRow.appendChild(onRequest);
       }
       body.appendChild(priceRow);
+
+      if(p.imageLink){
+        var photoLink=document.createElement("a");
+        photoLink.className="btn btn-ghost product-photo-link";
+        photoLink.href=p.imageLink;
+        photoLink.target="_blank";photoLink.rel="noopener";
+        photoLink.textContent=photoLinkLabel(p.imageLink);
+        body.appendChild(photoLink);
+      }
 
       var order=document.createElement("a");
       order.className="btn btn-wa product-order";
@@ -1615,9 +1703,13 @@ Montag bis Donnerstag: geschlossen</p>
     if(status===403)return"GitHub hat den Zugriff abgelehnt. Prüfen Sie, ob der Schlüssel für „garten-klang“ die Berechtigung Contents: Read and write hat.";
     if(status===404)return context==="repo"
       ?"GitHub findet mit diesem Schlüssel das Repository „garten-klang“ nicht. Wahrscheinlich wurde beim Erstellen nicht nur dieses Repository ausgewählt."
-      :"Die Datei settings.json wurde noch nicht gefunden.";
+      :(context==="photo"
+        ?"GitHub findet den Foto-Ordner nicht. Bitte noch einmal speichern."
+        :"Die Datei settings.json wurde noch nicht gefunden.");
     if(status===409)return"Die Einstellungen wurden gerade an anderer Stelle geändert. Bitte noch einmal speichern.";
-    if(status===422)return"GitHub konnte die Einstellungen nicht speichern. Bitte Seite neu laden und erneut versuchen.";
+    if(status===422)return context==="photo"
+      ?"GitHub konnte das Foto nicht speichern. Bitte noch einmal speichern."
+      :"GitHub konnte die Einstellungen nicht speichern. Bitte Seite neu laden und erneut versuchen.";
     return"GitHub meldet einen Fehler ("+status+"). Bitte später noch einmal versuchen.";
   }
   async function githubFetch(path,token,options){
@@ -1685,49 +1777,97 @@ Montag bis Donnerstag: geschlossen</p>
     }
     return btoa(binary);
   }
+  async function blobToBase64(blob){
+    var bytes=new Uint8Array(await blob.arrayBuffer()),binary="";
+    for(var i=0;i<bytes.length;i+=0x8000){
+      binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+    }
+    return btoa(binary);
+  }
+  function slugifyName(name){
+    var slug=(name||"produkt").toLowerCase()
+      .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+      .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+    return slug||"produkt";
+  }
+  /* Datei ins Repository schreiben (neu anlegen oder mit sha ersetzen).
+     Bei einem Konflikt wird einmal mit frischer sha wiederholt. */
+  async function githubPutFile(path,base64Content,message,context){
+    for(var attempt=0;attempt<2;attempt++){
+      var getRes=await githubFetch("/repos/"+GITHUB_OWNER+"/"+GITHUB_REPO+"/contents/"+path+"?ref="+GITHUB_BRANCH,familyKey);
+      var sha=null;
+      if(getRes.ok){var existing=await getRes.json();sha=existing.sha||null;}
+      else if(getRes.status!==404)throw new Error(githubError(getRes.status,context));
+      var body={message:message,content:base64Content,branch:GITHUB_BRANCH};
+      if(sha)body.sha=sha;
+      var putRes=await githubFetch("/repos/"+GITHUB_OWNER+"/"+GITHUB_REPO+"/contents/"+path,familyKey,{
+        method:"PUT",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(body)
+      });
+      if(putRes.ok)return;
+      if((putRes.status===409||putRes.status===422)&&attempt===0)continue;
+      throw new Error(githubError(putRes.status,context));
+    }
+  }
   async function saveSettingsToGitHub(){
     var saveStatus=document.getElementById("saveStatus");
     if(!adminVerified||!familyKey){
-      setStatusBox(saveStatus,"err","Bitte zuerst mit dem Familien-Schlüssel anmelden. Ohne Schlüssel kann nichts öffentlich geändert werden.");
+      setStatusBox(saveStatus,"err","Bitte zuerst mit dem Familien-Schlüssel anmelden. Ohne Schlüssel kann nichts öffentlich geändert werden – ausgewählte Fotos bleiben nur eine Vorschau auf diesem Gerät.");
+      return;
+    }
+    if(photoProcessing>0){
+      setStatusBox(saveStatus,"work","Ein Foto wird noch vorbereitet. Bitte einen Moment warten und dann speichern.");
       return;
     }
     var saveBtn=document.getElementById("saveBtn");
     saveBtn.disabled=true;
-    setStatusBox(saveStatus,"work","Wird gespeichert …");
-    var payload=clone(sanitizeSettings(draftSettings));
-    var content=base64Utf8(JSON.stringify(payload,null,2)+"\n");
+    var photosUploaded=false;
     try{
-      for(var attempt=0;attempt<2;attempt++){
-        var getRes=await githubFetch("/repos/"+GITHUB_OWNER+"/"+GITHUB_REPO+"/contents/"+SETTINGS_PATH+"?ref="+GITHUB_BRANCH,familyKey);
-        var sha=null;
-        if(getRes.ok){var existing=await getRes.json();sha=existing.sha||null;}
-        else if(getRes.status!==404)throw new Error(githubError(getRes.status,"file"));
-        var body={
-          message:"Website-Einstellungen über Familien-Admin aktualisiert",
-          content:content,
-          branch:GITHUB_BRANCH
-        };
-        if(sha)body.sha=sha;
-        var putRes=await githubFetch("/repos/"+GITHUB_OWNER+"/"+GITHUB_REPO+"/contents/"+SETTINGS_PATH,familyKey,{
-          method:"PUT",
-          headers:{"Content-Type":"application/json"},
-          body:JSON.stringify(body)
-        });
-        if(putRes.ok){
-          publicSettings=clone(payload);
-          draftSettings=clone(payload);
-          settings=publicSettings;
-          settingsLoadedFromFile=true;
-          document.getElementById("settingsSource").textContent="Öffentliche Einstellungen: aus settings.json geladen bzw. gerade dort gespeichert.";
-          apply();populateAdmin();syncAdminControls();
-          setStatusBox(saveStatus,"ok","Gespeichert ✓ In etwa einer Minute für alle Besucher sichtbar.");
-          return;
-        }
-        if(putRes.status===409&&attempt===0)continue;
-        throw new Error(githubError(putRes.status,"save"));
+      /* 1) Zuerst neue Produkt-Fotos hochladen, erst danach die
+            Einstellungen speichern – so zeigt kein Produkt auf ein
+            Foto, das es noch nicht gibt. Bereits hochgeladene Fotos
+            werden beim erneuten Speichern nicht doppelt geladen. */
+      var toUpload=(draftSettings.products||[]).filter(function(p){
+        var pending=pendingFor(p);
+        return pending&&!pending.uploadedPath;
+      });
+      for(var i=0;i<toUpload.length;i++){
+        var product=toUpload[i],pending=pendingFor(product);
+        var label=product.name.trim()||("Produkt "+(draftSettings.products.indexOf(product)+1));
+        setStatusBox(saveStatus,"work","Foto wird hochgeladen ("+(i+1)+" von "+toUpload.length+"): "+label+" …");
+        var path="images/products/"+slugifyName(product.name)+"-"+Date.now()+"-"+i+".jpg";
+        await githubPutFile(path,await blobToBase64(pending.blob),
+          "Produkt-Foto über Familien-Admin hochgeladen: "+label,"photo");
+        pending.uploadedPath=path;
+        product.image=path;
+        product.imageLink="";
+        photosUploaded=true;
       }
+      if(Object.keys(pendingPhotos).some(function(id){return pendingPhotos[id].uploadedPath;})){
+        photosUploaded=true;
+      }
+      /* 2) Dann die Einstellungen (inkl. der neuen Foto-Pfade) speichern. */
+      setStatusBox(saveStatus,"work","Einstellungen werden gespeichert …");
+      var payload=clone(sanitizeSettings(draftSettings));
+      var content=base64Utf8(JSON.stringify(payload,null,2)+"\n");
+      await githubPutFile(SETTINGS_PATH,content,
+        "Website-Einstellungen über Familien-Admin aktualisiert","save");
+      publicSettings=clone(payload);
+      draftSettings=clone(payload);
+      settings=publicSettings;
+      settingsLoadedFromFile=true;
+      pendingPhotos={};
+      document.getElementById("settingsSource").textContent="Öffentliche Einstellungen: aus settings.json geladen bzw. gerade dort gespeichert.";
+      apply();populateAdmin();syncAdminControls();
+      setStatusBox(saveStatus,"ok","Gespeichert ✓ In etwa einer Minute für alle Besucher sichtbar."+
+        (photosUploaded?" Die neuen Fotos sind mit hochgeladen.":""));
     }catch(err){
-      setStatusBox(saveStatus,"err",friendlyError(err,"Speichern fehlgeschlagen.")+" Ihre Vorschau bleibt auf diesem Gerät erhalten.");
+      var note=photosUploaded
+        ?" Das Foto ist schon hochgeladen, aber das Produkt ist noch nicht gespeichert. Bitte einfach noch einmal auf „Für alle Besucher speichern“ tippen – das Foto wird dabei nicht doppelt hochgeladen."
+        :" Ihre Vorschau bleibt auf diesem Gerät erhalten.";
+      setStatusBox(saveStatus,"err",friendlyError(err,"Speichern fehlgeschlagen.")+note);
+      renderProductEditor();
     }finally{
       saveBtn.disabled=false;
     }
@@ -1821,6 +1961,300 @@ Montag bis Donnerstag: geschlossen</p>
     }
     return wrap;
   }
+  /* ---------- Produkt-Foto: hochladen, verkleinern, Link ---------- */
+  function ensureProductId(index){
+    var p=draftSettings.products[index];
+    if(p&&!p.id){
+      p.id="p"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    }
+    return p?p.id:"";
+  }
+  function formatSize(bytes){
+    if(bytes>=1024*1024)return(bytes/(1024*1024)).toFixed(1).replace(".",",")+" MB";
+    return Math.max(1,Math.round(bytes/1024))+" KB";
+  }
+  /* Foto im Browser verkleinern (max. 1200 px, JPEG) und dabei
+     Drehung aus den Foto-Daten übernehmen; Standort-/Meta-Daten
+     fallen durch das Neu-Zeichnen automatisch weg. */
+  async function processPhotoFile(file){
+    if(!file||!/^image\//.test(file.type||"")){
+      throw new Error("Das ist keine Bilddatei. Bitte ein Foto auswählen (z. B. JPG oder PNG).");
+    }
+    if(file.size>30*1024*1024){
+      throw new Error("Dieses Foto ist sehr groß ("+formatSize(file.size)+"). Bitte ein kleineres Foto auswählen.");
+    }
+    var bitmap=null,img=null,objectUrl="";
+    try{
+      if(window.createImageBitmap){
+        try{bitmap=await createImageBitmap(file,{imageOrientation:"from-image"});}
+        catch(e){bitmap=await createImageBitmap(file);}
+      }
+    }catch(e){bitmap=null;}
+    var source=bitmap;
+    if(!source){
+      objectUrl=URL.createObjectURL(file);
+      img=new Image();
+      await new Promise(function(resolve,reject){
+        img.onload=resolve;
+        img.onerror=function(){reject(new Error("Dieses Foto konnte nicht geöffnet werden. Manche iPhone-Fotos (HEIC) gehen nicht überall – bitte als JPG speichern oder einen Screenshot des Fotos hochladen."));};
+        img.src=objectUrl;
+      });
+      source=img;
+    }
+    try{
+      var srcW=source.naturalWidth||source.width,srcH=source.naturalHeight||source.height;
+      if(!srcW||!srcH)throw new Error("Dieses Foto konnte nicht gelesen werden. Bitte ein anderes Foto versuchen.");
+      var attempts=[[1200,.82],[1000,.75],[800,.68]];
+      var blob=null,width=0,height=0;
+      for(var a=0;a<attempts.length;a++){
+        var scale=Math.min(1,attempts[a][0]/Math.max(srcW,srcH));
+        width=Math.max(1,Math.round(srcW*scale));
+        height=Math.max(1,Math.round(srcH*scale));
+        var canvas=document.createElement("canvas");
+        canvas.width=width;canvas.height=height;
+        var ctx2=canvas.getContext("2d");
+        ctx2.fillStyle="#ffffff";ctx2.fillRect(0,0,width,height);
+        ctx2.drawImage(source,0,0,width,height);
+        blob=await new Promise(function(resolve){
+          if(canvas.toBlob)canvas.toBlob(resolve,"image/jpeg",attempts[a][1]);
+          else resolve(null);
+        });
+        if(blob&&(blob.size<=900*1024||a===attempts.length-1))break;
+      }
+      if(!blob)throw new Error("Das Foto konnte nicht vorbereitet werden. Bitte ein anderes Foto versuchen.");
+      var dataUrl=await new Promise(function(resolve,reject){
+        var reader=new FileReader();
+        reader.onload=function(){resolve(reader.result);};
+        reader.onerror=reject;
+        reader.readAsDataURL(blob);
+      });
+      return{blob:blob,dataUrl:dataUrl,width:width,height:height,
+        originalSize:file.size,processedSize:blob.size};
+    }finally{
+      if(bitmap&&bitmap.close)bitmap.close();
+      if(objectUrl)URL.revokeObjectURL(objectUrl);
+    }
+  }
+  async function handlePhotoFile(index,file,statusEl,buttons){
+    if(!file)return;
+    photoProcessing++;
+    buttons.forEach(function(b){b.disabled=true;});
+    statusEl.innerHTML="";
+    var work=document.createElement("span");
+    work.textContent=file.size>8*1024*1024
+      ?"Großes Foto ("+formatSize(file.size)+") wird automatisch verkleinert …"
+      :"Foto wird vorbereitet …";
+    statusEl.appendChild(work);
+    try{
+      var processed=await processPhotoFile(file);
+      var id=ensureProductId(index);
+      pendingPhotos[id]={
+        blob:processed.blob,dataUrl:processed.dataUrl,uploadedPath:"",
+        message:"Foto bereit: "+processed.width+" × "+processed.height+" Pixel, nur noch "+
+          formatSize(processed.processedSize)+" groß (vorher "+formatSize(processed.originalSize)+")."
+      };
+      markDraftChanged("Foto ist als Vorschau auf diesem Gerät – hochgeladen wird es erst beim Speichern mit dem Familien-Schlüssel.");
+      renderProductEditor(index,".photo-upload-btn");
+    }catch(err){
+      statusEl.innerHTML="";
+      var errEl=document.createElement("span");errEl.className="err";
+      errEl.textContent=friendlyError(err,"Das Foto konnte nicht vorbereitet werden.");
+      statusEl.appendChild(errEl);
+    }finally{
+      photoProcessing--;
+      buttons.forEach(function(b){b.disabled=false;});
+    }
+  }
+  function productPhotoSection(p,index){
+    var box=document.createElement("div");box.className="photo-box";
+    var heading=document.createElement("h4");heading.textContent="📷 Foto zum Produkt (optional)";
+    box.appendChild(heading);
+    var intro=document.createElement("p");
+    intro.textContent="Am einfachsten: Foto vom Handy oder Computer hochladen. Es wird automatisch verkleinert – Sie müssen nichts einstellen.";
+    box.appendChild(intro);
+
+    var pending=pendingFor(p);
+    var previewRow=document.createElement("div");previewRow.className="photo-preview";
+    var thumb=document.createElement("div");thumb.className="photo-thumb";
+    var thumbSrc=pending?pending.dataUrl:p.image;
+    if(thumbSrc){
+      var timg=document.createElement("img");
+      timg.src=thumbSrc;timg.alt="Foto-Vorschau: "+(p.name.trim()||"Produkt");
+      timg.addEventListener("error",function(){
+        thumb.textContent="";thumb.textContent=p.imageLink?"📷":"🌿";
+      });
+      thumb.appendChild(timg);
+    }else{
+      thumb.textContent=p.imageLink?"📷":"🌿";
+      thumb.setAttribute("aria-hidden","true");
+    }
+    previewRow.appendChild(thumb);
+
+    var status=document.createElement("p");status.className="photo-status";
+    status.setAttribute("aria-live","polite");
+    var statusText=document.createElement("span");
+    if(pending&&pending.uploadedPath){
+      statusText.className="ok";
+      statusText.textContent="✓ Foto ist hochgeladen. Bitte noch speichern, damit das Produkt für alle sichtbar wird.";
+    }else if(pending){
+      statusText.className="warn";
+      statusText.textContent="👀 Vorschau auf diesem Gerät – noch nicht hochgeladen. "+
+        (pending.message?pending.message+" ":"")+
+        "Erst beim Tippen auf „Für alle Besucher speichern“ (mit Familien-Schlüssel) kommt das Foto auf die Website. Ohne Schlüssel wird nichts hochgeladen.";
+    }else if(p.image&&p.image.indexOf("images/products/")===0){
+      statusText.className="ok";
+      statusText.textContent="✓ Dieses Foto ist auf der Website gespeichert.";
+    }else if(p.image){
+      statusText.className="warn";
+      statusText.textContent="Foto-Link ist eingetragen. Hochladen ist zuverlässiger, weil Links aufhören können zu funktionieren.";
+    }else if(p.imageLink){
+      statusText.className="warn";
+      statusText.textContent="Link zu "+(classifyPhotoLink(p.imageLink).kind==="instagram"?"Instagram":"Google Fotos")+
+        " ist eingetragen: Besucher sehen einen Knopf „Foto ansehen“. Tipp: Foto auf dem Gerät speichern und hier hochladen – dann erscheint es direkt auf der Website.";
+    }else{
+      statusText.textContent="Noch kein Foto – die Website zeigt ein freundliches Blatt-Symbol. Das ist völlig in Ordnung.";
+    }
+    status.appendChild(statusText);
+    previewRow.appendChild(status);
+    box.appendChild(previewRow);
+
+    var actions=document.createElement("div");actions.className="photo-actions";
+    var uploadBtn=document.createElement("button");uploadBtn.type="button";
+    uploadBtn.className="btn btn-call photo-upload-btn";
+    uploadBtn.textContent=(pending||p.image||p.imageLink)?"📷 Anderes Foto hochladen":"📷 Foto hochladen";
+    var cameraBtn=document.createElement("button");cameraBtn.type="button";
+    cameraBtn.className="btn btn-ghost";
+    cameraBtn.textContent="📸 Foto aufnehmen";
+    var fileInput=document.createElement("input");fileInput.type="file";
+    fileInput.accept="image/*";fileInput.hidden=true;
+    fileInput.setAttribute("aria-label","Foto für Produkt "+(index+1)+" auswählen");
+    var cameraInput=document.createElement("input");cameraInput.type="file";
+    cameraInput.accept="image/*";cameraInput.setAttribute("capture","environment");
+    cameraInput.hidden=true;
+    cameraInput.setAttribute("aria-label","Foto für Produkt "+(index+1)+" aufnehmen");
+    var buttons=[uploadBtn,cameraBtn];
+    uploadBtn.addEventListener("click",function(){fileInput.click();});
+    cameraBtn.addEventListener("click",function(){cameraInput.click();});
+    fileInput.addEventListener("change",function(){
+      handlePhotoFile(index,this.files&&this.files[0],status,buttons);
+      this.value="";
+    });
+    cameraInput.addEventListener("change",function(){
+      handlePhotoFile(index,this.files&&this.files[0],status,buttons);
+      this.value="";
+    });
+    actions.appendChild(uploadBtn);
+    actions.appendChild(cameraBtn);
+    if(pending||p.image||p.imageLink){
+      var removeBtn=document.createElement("button");removeBtn.type="button";
+      removeBtn.className="small-btn danger";removeBtn.textContent="Foto entfernen";
+      removeBtn.addEventListener("click",function(){
+        var product=draftSettings.products[index];
+        if(!product)return;
+        if(product.id)delete pendingPhotos[product.id];
+        product.image="";product.imageLink="";
+        markDraftChanged("Foto entfernt (Vorschau) – erst nach dem Speichern gilt das für alle Besucher.");
+        renderProductEditor(index,".photo-upload-btn");
+      });
+      actions.appendChild(removeBtn);
+    }
+    actions.appendChild(fileInput);
+    actions.appendChild(cameraInput);
+    box.appendChild(actions);
+
+    var dropHint=document.createElement("p");dropHint.className="small-note";
+    dropHint.textContent="Am Computer geht es auch so: Foto-Datei einfach hierher ziehen und loslassen.";
+    box.appendChild(dropHint);
+    ["dragenter","dragover"].forEach(function(type){
+      box.addEventListener(type,function(ev){
+        ev.preventDefault();box.classList.add("drag-over");
+      });
+    });
+    ["dragleave","drop"].forEach(function(type){
+      box.addEventListener(type,function(ev){
+        ev.preventDefault();box.classList.remove("drag-over");
+      });
+    });
+    box.addEventListener("drop",function(ev){
+      var file=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];
+      handlePhotoFile(index,file,status,buttons);
+    });
+
+    var help=document.createElement("details");help.className="photo-help";
+    var summary=document.createElement("summary");
+    summary.textContent="📱 Foto aus Google Fotos oder Instagram holen";
+    help.appendChild(summary);
+    var steps=document.createElement("ol");
+    [
+      "Öffnen Sie das Foto in Google Fotos oder Instagram.",
+      "Speichern Sie es auf dem Gerät: In Google Fotos über das Menü „Auf Gerät speichern“ (oder Teilen → Bild speichern). In Instagram: Teilen → „Bild speichern“ – oder machen Sie einen Screenshot des Fotos.",
+      "Tippen Sie hier oben auf „📷 Foto hochladen“ und wählen Sie das gespeicherte Foto aus.",
+      "Auf Android-Handys zeigt die Auswahl oft schon Ihre Google-Fotos-Alben – dann können Sie das Foto direkt dort antippen."
+    ].forEach(function(text){
+      var li=document.createElement("li");li.textContent=text;steps.appendChild(li);
+    });
+    help.appendChild(steps);
+    var helpNote=document.createElement("p");helpNote.className="small-note";
+    helpNote.textContent="Warum so? Eine Website darf aus Sicherheitsgründen nicht direkt in Ihr privates Google-Fotos- oder Instagram-Konto schauen. Hochladen ist der zuverlässige Weg – das Foto bleibt dann auf der Website, auch wenn es bei Instagram oder Google Fotos später privat wird.";
+    help.appendChild(helpNote);
+    box.appendChild(help);
+
+    var linkLabel=document.createElement("label");linkLabel.className="f";
+    linkLabel.htmlFor="prod-"+index+"-image-link";
+    linkLabel.textContent="Oder Foto-Link einfügen (optional)";
+    box.appendChild(linkLabel);
+    var linkRow=document.createElement("div");linkRow.className="photo-link-row";
+    var linkInput=document.createElement("input");linkInput.type="text";
+    linkInput.id="prod-"+index+"-image-link";linkInput.maxLength=500;
+    linkInput.placeholder="https://… (Bild-Link, Instagram- oder Google-Fotos-Link)";
+    linkInput.value=p.imageLink||(p.image&&/^https?:\/\//.test(p.image)?p.image:"");
+    var linkBtn=document.createElement("button");linkBtn.type="button";
+    linkBtn.className="btn btn-ghost";linkBtn.textContent="Link übernehmen";
+    function applyLink(){
+      var product=draftSettings.products[index];
+      if(!product)return;
+      var raw=linkInput.value.trim();
+      if(!raw){
+        if(product.id)delete pendingPhotos[product.id];
+        product.image="";product.imageLink="";
+        markDraftChanged("Foto-Link entfernt (Vorschau) – erst nach dem Speichern gilt das für alle Besucher.");
+        renderProductEditor(index,".photo-upload-btn");
+        return;
+      }
+      var classified=classifyPhotoLink(raw);
+      if(classified.kind==="invalid"){
+        status.innerHTML="";
+        var errEl=document.createElement("span");errEl.className="err";
+        errEl.textContent="Dieser Link sieht nicht richtig aus. Bitte einen Link einfügen, der mit https:// beginnt – oder einfach ein Foto hochladen.";
+        status.appendChild(errEl);
+        linkInput.focus();
+        return;
+      }
+      if(product.id)delete pendingPhotos[product.id];
+      if(classified.kind==="direct"){
+        product.image=classified.url;product.imageLink="";
+        markDraftChanged("Foto-Link ist als Vorschau eingetragen – noch nicht für alle Besucher gespeichert. Lädt das Bild nicht, zeigt die Website ein Symbol statt eines kaputten Bildes.");
+      }else{
+        /* Instagram-/Google-Fotos-Seiten lassen sich nicht als Bild
+           einbetten – Besucher bekommen einen Knopf zum Original. */
+        product.image="";product.imageLink=classified.url;
+        markDraftChanged((classified.kind==="instagram"?"Instagram":"Google-Fotos")+
+          "-Link eingetragen (Vorschau): Besucher sehen einen Knopf „Foto ansehen“. Für ein Foto direkt auf der Website bitte das Bild auf dem Gerät speichern und hochladen.");
+      }
+      renderProductEditor(index,"#prod-"+index+"-image-link");
+    }
+    linkBtn.addEventListener("click",applyLink);
+    linkInput.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter"){ev.preventDefault();applyLink();}
+    });
+    linkRow.appendChild(linkInput);
+    linkRow.appendChild(linkBtn);
+    box.appendChild(linkRow);
+    var linkHint=document.createElement("p");linkHint.className="small-note";
+    linkHint.textContent="Ein direkter Bild-Link wird als Foto gezeigt. Ein Instagram- oder Google-Fotos-Link wird als Knopf „Foto ansehen“ gezeigt. Achtung: Links können aufhören zu funktionieren, wenn das Foto dort privat gestellt oder gelöscht wird – hochgeladene Fotos bleiben.";
+    box.appendChild(linkHint);
+    return box;
+  }
   function renderProductEditor(focusIndex,focusSelector){
     var listEl=document.getElementById("productEditorList");
     if(!listEl)return;
@@ -1848,11 +2282,8 @@ Montag bis Donnerstag: geschlossen</p>
         ["lager","✓ Auf Lager"],
         ["vorbestellen","🕙 Vorbestellen"]
       ]}));
-      fields.appendChild(productField(index,"image","Foto-Link (optional)",{
-        maxlength:500,placeholder:"https://… (Adresse zum Bild)",
-        hint:"Leer lassen ist völlig in Ordnung – dann zeigt die Website ein Blatt-Symbol."
-      }));
       card.appendChild(fields);
+      card.appendChild(productPhotoSection(p,index));
 
       var actions=document.createElement("div");actions.className="product-editor-actions";
       var visLabel=document.createElement("label");visLabel.className="switch";
@@ -1902,6 +2333,8 @@ Montag bis Donnerstag: geschlossen</p>
           return;
         }
         clearTimeout(armTimer);
+        var removed=draftSettings.products[index];
+        if(removed&&removed.id)delete pendingPhotos[removed.id];
         draftSettings.products.splice(index,1);
         markDraftChanged("Produkt gelöscht (Vorschau) – erst nach dem Speichern gilt das für alle Besucher.");
         renderProductEditor();
@@ -1923,7 +2356,7 @@ Montag bis Donnerstag: geschlossen</p>
       return;
     }
     draftSettings.products.push({
-      name:"",description:"",price:"",priceNote:"",image:"",badge:"",
+      name:"",description:"",price:"",priceNote:"",image:"",imageLink:"",badge:"",
       availability:"",visible:true
     });
     markDraftChanged("Neues Produkt hinzugefügt. Bitte Namen eintragen – sichtbar wird es erst nach dem Speichern.");
@@ -2010,6 +2443,7 @@ Montag bis Donnerstag: geschlossen</p>
     if(ev.key==="Enter"){ev.preventDefault();document.getElementById("loginBtn").click();}
   });
   function discardDraft(message){
+    pendingPhotos={};
     draftSettings=clone(publicSettings);settings=publicSettings;
     populateAdmin();apply();
     if(message)setStatusBox(document.getElementById("saveStatus"),"ok",message);
@@ -2032,6 +2466,7 @@ Montag bis Donnerstag: geschlossen</p>
     discardDraft("Vorschau verworfen.");
   });
   document.getElementById("resetBtn").addEventListener("click",function(){
+    pendingPhotos={};
     draftSettings=clone(DEFAULT_SETTINGS);
     populateAdmin();
     markDraftChanged("Standard-Einstellungen sind als Vorschau vorbereitet. Erst nach dem Speichern gelten sie für alle Besucher.");
@@ -2077,6 +2512,7 @@ Montag bis Donnerstag: geschlossen</p>
       source.textContent="Öffentliche Einstellungen: Standardwerte werden verwendet, bis settings.json zum ersten Mal gespeichert wurde.";
     }
     if(!isDirty()||!adminVerified){
+      pendingPhotos={};
       draftSettings=clone(publicSettings);
       settings=publicSettings;
       populateAdmin();
