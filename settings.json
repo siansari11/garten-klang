@@ -22,5 +22,18 @@
   "musicChoice": "auto",
   "volume": 35,
   "productsIntro": "Stöbern Sie in Ruhe – bestellen geht ganz einfach per WhatsApp.",
-  "products": []
+  "products": [
+    {
+      "name": "Handgemalene Blumenvase ",
+      "description": "",
+      "price": "25",
+      "priceNote": "",
+      "image": "images/products/handgemalene-blumenvase-1798126350658-0.jpg",
+      "imageLink": "",
+      "badge": "",
+      "availability": "",
+      "visible": true,
+      "id": "pmy1py0ghbzo0"
+    }
+  ]
 }
