@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "theme": "auto",
+  "theme": "ostern",
   "intro": true,
   "anim": true,
   "density": 2,
@@ -26,7 +26,7 @@
     {
       "name": "Handgemalene Blumenvase ",
       "description": "",
-      "price": "25€",
+      "price": "",
       "priceNote": "",
       "image": "images/products/handgemalene-blumenvase-1798126975894-0.jpg",
       "imageLink": "",
@@ -34,6 +34,18 @@
       "availability": "lager",
       "visible": true,
       "id": "pmy1q18ai2pzy"
+    },
+    {
+      "name": "Handgemachtes Filz Krippe",
+      "description": "",
+      "price": "130€",
+      "priceNote": "",
+      "image": "images/products/handgemachtes-filz-krippe-1798129507412-0.jpg",
+      "imageLink": "",
+      "badge": "",
+      "availability": "lager",
+      "visible": true,
+      "id": "pmy1ruzc1etgm"
     }
   ]
 }
