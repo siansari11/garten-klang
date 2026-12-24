@@ -447,6 +447,7 @@ Montag bis Donnerstag: geschlossen</p>
       </div>
       <div>
         <p>Geöffnet: Freitag 10–18 · Samstag 10–15 · Sonntag 10–14 Uhr</p>
+        <p style="font-size:.85rem;opacity:.8">Musik: „Merry Christmas“ (AtlasAudio), bereitgestellt von Sehrish; sanfte Schneemusik über die Free BGM Library.</p>
         <p><button type="button" class="admin-link" id="replayIntro" style="background:none;color:#fff;cursor:pointer">✨ Festliche Animation noch einmal ansehen</button></p>
         <a class="admin-link" href="#admin">🔧 Admin für die Familie</a>
       </div>
@@ -553,7 +554,7 @@ Montag bis Donnerstag: geschlossen</p>
 
     <div class="admin-card">
       <h2>🎵 5. Musik &amp; Klänge</h2>
-      <p>Musik startet nie von allein – Besucher tippen zuerst auf den Musik-Knopf. Das ist eine Regel aller Handys und Browser. Die Klänge werden sanft im Browser erzeugt, ohne fremde Musikdateien.</p>
+      <p>Musik startet nie von allein – Besucher tippen zuerst auf den Musik-Knopf. Das ist eine Regel aller Handys und Browser. Zu Weihnachten spielt dann die Weihnachtsmusik „Merry Christmas“ sanft in Schleife.</p>
       <div class="row">
         <label class="switch"><input type="checkbox" id="soundEnabled" /> Musik-Knopf auf der Website anzeigen</label>
       </div>
@@ -562,7 +563,9 @@ Montag bis Donnerstag: geschlossen</p>
       </div>
       <label class="f" for="musicChoice">Welche Klänge?</label>
       <select id="musicChoice">
-        <option value="auto">Automatisch passend zur Jahreszeit</option>
+        <option value="auto">Automatisch passend zur Jahreszeit (Weihnachten: Weihnachtsmusik)</option>
+        <option value="christmas">🎄 Weihnachtsmusik (Merry Christmas)</option>
+        <option value="snowy">❄️ Sanfte Schneemusik (Piano)</option>
         <option value="garden">Ruhiger Garten</option>
         <option value="bells">Festliche Glocken</option>
         <option value="birdsong">Vogelgezwitscher</option>
@@ -574,7 +577,7 @@ Montag bis Donnerstag: geschlossen</p>
         <button type="button" class="btn btn-ghost" id="testSoundBtn">▶️ Klänge testen</button>
         <button type="button" class="btn btn-ghost" id="stopSoundBtn">⏹️ Test stoppen</button>
       </div>
-      <p class="small-note">Zu Weihnachten erklingen Glocken und – wenn das Gerät es kann – ein freundliches „Ho ho ho!“. Im Sommer gibt es Vogelgezwitscher.</p>
+      <p class="small-note">Zu Weihnachten spielt die Weihnachtsmusik „Merry Christmas“ sanft in Schleife – noch einmal auf den Musik-Knopf tippen stoppt sie. Die sanfte Schneemusik (Piano) kann oben als eigene Auswahl gewählt werden. Im Sommer gibt es Vogelgezwitscher. Musik: „Merry Christmas“ (AtlasAudio), bereitgestellt von Sehrish; Schneemusik über die Free BGM Library.</p>
     </div>
   </fieldset>
 
@@ -670,7 +673,8 @@ Montag bis Donnerstag: geschlossen</p>
         out.headers[k]=cleanText(src.headers[k],DEFAULT_SETTINGS.headers[k],80);
       });
     }
-    if(["auto","garden","bells","birdsong","off"].indexOf(src.musicChoice)>=0)out.musicChoice=src.musicChoice;
+    if(["auto","christmas","snowy","garden","bells","birdsong","off"].indexOf(src.musicChoice)>=0)out.musicChoice=src.musicChoice;
+    if(src.musicChoice==="santa")out.musicChoice="christmas"; /* older saved setting */
     if(typeof src.volume==="number"&&isFinite(src.volume))out.volume=Math.max(0,Math.min(100,Math.round(src.volume)));
     return out;
   }
@@ -817,7 +821,7 @@ Montag bis Donnerstag: geschlossen</p>
     if(Sound.playing){
       Sound.setVolume(settings.volume);
       if(Sound.source==="public"&&Sound.resolvedMode!==Sound.resolve(settings.musicChoice,t.id)){
-        Sound.start(settings.musicChoice,settings.volume,t.id,"public",false);
+        Sound.start(settings.musicChoice,settings.volume,t.id,"public");
       }
     }
     updateSoundButton();
@@ -1112,7 +1116,6 @@ Montag bis Donnerstag: geschlossen</p>
     requestAnimationFrame(function(){overlay.classList.remove("leaving");overlay.classList.add("show");});
     introFadeTimer=setTimeout(function(){overlay.classList.add("leaving");},reduced?3200:4850);
     introTimer=setTimeout(hideIntro,reduced?3500:5600);
-    if(theme.id==="advent"&&Sound.playing)Sound.speakHoHoHo();
   }
   document.getElementById("introClose").addEventListener("click",function(ev){ev.stopPropagation();hideIntro();});
   document.addEventListener("pointerdown",function(ev){
@@ -1120,12 +1123,23 @@ Montag bis Donnerstag: geschlossen</p>
   },true);
   document.getElementById("replayIntro").addEventListener("click",function(){showIntro(currentTheme(),true);});
 
-  /* ---------- Gentle generated music / sounds ---------- */
+  /* ---------- Seasonal music / sounds ----------
+     Christmas: Sehrish's own "Merry Christmas" track (AtlasAudio),
+     looping gently on its own - no laugh, no piano layered over it.
+     The snowy piano remains a separate admin choice. Both MP3s live
+     next to index.html in the repo (audio/...) and are referenced by
+     relative path; they load lazily on the first tap. If a file is
+     missing, gentle generated bells take over. Other seasons keep
+     their generated sounds. */
   var Sound={
     ctx:null,master:null,timers:[],noiseSources:[],playing:false,source:"",resolvedMode:"",themeId:"",
+    christmasAudio:null,musicAudio:null,fadeTimer:null,
+    volume:35,musicTarget:0,bellsFallbackOn:false,
     resolve:function(choice,themeId){
+      if(choice==="christmas"||choice==="santa")return"christmas"; /* "santa" = older saved setting */
+      if(choice==="snowy")return"snowy";
+      if(themeId==="advent"&&choice==="auto")return"christmas";
       if(choice!=="auto")return choice;
-      if(themeId==="advent")return"bells";
       if(themeId==="silvester")return"celebration";
       if(themeId==="sommer"||themeId==="ostern"||themeId==="standard")return"birdsong";
       if(themeId==="erntedank")return"wind";
@@ -1141,8 +1155,64 @@ Montag bis Donnerstag: geschlossen</p>
       return true;
     },
     gainValue:function(volume){return Math.pow(Math.max(0,Math.min(100,volume))/100,1.45)*.52;},
+    christmasVolume:function(){return Math.pow(Math.max(0,Math.min(100,this.volume))/100,1.2)*.85;},
+    snowyVolume:function(){return Math.pow(Math.max(0,Math.min(100,this.volume))/100,1.45)*.6;},
+    fileTarget:function(){
+      return this.resolvedMode==="christmas"?this.christmasVolume():this.snowyVolume();
+    },
+    activeFile:function(){
+      return this.resolvedMode==="christmas"?this.christmasAudio:this.musicAudio;
+    },
     setVolume:function(volume){
+      this.volume=volume;
       if(this.master&&this.ctx)this.master.gain.setTargetAtTime(this.gainValue(volume),this.ctx.currentTime,.12);
+      this.musicTarget=this.fileTarget();
+      var audio=this.activeFile();
+      if(audio&&!audio.paused&&!this.fadeTimer)audio.volume=this.musicTarget;
+    },
+    ensureAudio:function(mode){
+      var self=this;
+      if(mode==="christmas"&&!this.christmasAudio){
+        this.christmasAudio=new Audio("audio/merry-christmas.mp3");
+        this.christmasAudio.preload="auto";
+        this.christmasAudio.loop=true;
+        this.christmasAudio.addEventListener("error",function(){
+          if(self.playing&&self.resolvedMode==="christmas")self.startBellsFallback();
+        });
+      }
+      if(mode==="snowy"&&!this.musicAudio){
+        this.musicAudio=new Audio("audio/let-it-snow-style-instrumental.mp3");
+        this.musicAudio.preload="auto";
+        this.musicAudio.loop=true;
+        this.musicAudio.addEventListener("error",function(){
+          if(self.playing&&self.resolvedMode==="snowy")self.startBellsFallback();
+        });
+      }
+    },
+    startBellsFallback:function(){
+      if(this.bellsFallbackOn||!this.ctx||!this.master)return;
+      this.bellsFallbackOn=true;
+      var self=this,notes=[659,784,988,784,880,784,659,587],i=0;
+      this.every(620,function(){self.bell(notes[i%notes.length],0,.07);i++;},true);
+    },
+    startFileMusic:function(mode){
+      this.ensureAudio(mode);
+      var self=this,audio=this.activeFile();
+      clearInterval(this.fadeTimer);this.fadeTimer=null;
+      try{audio.pause();audio.currentTime=0;}catch(e){}
+      audio.volume=0;
+      this.musicTarget=this.fileTarget();
+      var fadeIn=function(){
+        clearInterval(self.fadeTimer);
+        self.fadeTimer=setInterval(function(){
+          var target=self.musicTarget,next=audio.volume+Math.max(target,0.001)/28;
+          if(next>=target){audio.volume=target;clearInterval(self.fadeTimer);self.fadeTimer=null;}
+          else audio.volume=next;
+        },100);
+      };
+      var p=audio.play();
+      if(p&&p.then)p.then(fadeIn).catch(function(){self.startBellsFallback();});
+      else fadeIn();
     },
     tone:function(freq,delay,dur,type,vol,glideTo){
       if(!this.ctx||!this.master)return;
@@ -1183,18 +1253,26 @@ Montag bis Donnerstag: geschlossen</p>
       if(immediate)fn();
       var id=setInterval(fn,ms);this.timers.push(id);return id;
     },
-    start:function(choice,volume,themeId,source,speak){
+    start:function(choice,volume,themeId,source){
       var mode=this.resolve(choice,themeId);
-      if(mode==="off"||!this.ensure()){this.stop();return false;}
+      if(mode==="off"){this.stop();return false;}
+      /* File music plays real audio files; WebAudio is only its fallback,
+         so a missing AudioContext must not block it. */
+      var fileMode=(mode==="christmas"||mode==="snowy");
+      if(!fileMode&&!this.ensure()){this.stop();return false;}
+      if(fileMode)this.ensure();
       this.stop(true);
       this.playing=true;this.source=source||"public";this.resolvedMode=mode;this.themeId=themeId;
-      this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination);
+      if(this.ctx){
+        this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination);
+      }
       this.setVolume(volume);
       var self=this;
-      if(mode==="bells"){
+      if(fileMode){
+        this.startFileMusic(mode);
+      }else if(mode==="bells"){
         var notes=[659,784,988,784,880,784,659,587,659,784,1047,988,880,784,659,587];
         var i=0;this.every(520,function(){self.bell(notes[i%notes.length],0,.105);if(i%4===0)self.bell(notes[i%notes.length]/2,0,.045);i++;},true);
-        if(speak&&themeId==="advent")setTimeout(function(){self.speakHoHoHo();},650);
       }else if(mode==="birdsong"){
         this.breeze(.012,760);
         this.every(850,function(){if(Math.random()>.18)self.chirp(0);},true);
@@ -1216,39 +1294,39 @@ Montag bis Donnerstag: geschlossen</p>
       updateSoundButton();
       return true;
     },
-    speakHoHoHo:function(){
-      if(!("speechSynthesis" in window))return;
-      try{
-        window.speechSynthesis.cancel();
-        var u=new SpeechSynthesisUtterance("Ho ho ho! Frohe Weihnachten!");
-        u.lang="de-DE";u.rate=.82;u.pitch=.62;u.volume=Math.min(1,.35+settings.volume/130);
-        var voices=window.speechSynthesis.getVoices();
-        for(var i=0;i<voices.length;i++)if(/^de/i.test(voices[i].lang)){u.voice=voices[i];break;}
-        window.speechSynthesis.speak(u);
-      }catch(e){}
-    },
     stop:function(internal){
       this.timers.forEach(clearInterval);this.timers=[];
       this.noiseSources.forEach(function(n){try{n.stop();}catch(e){}});this.noiseSources=[];
+      clearInterval(this.fadeTimer);this.fadeTimer=null;
+      [this.christmasAudio,this.musicAudio].forEach(function(a){
+        if(!a)return;
+        try{a.pause();a.currentTime=0;}catch(e){}
+      });
+      this.bellsFallbackOn=false;
       if(this.master&&this.ctx){
         var old=this.master;
         old.gain.setTargetAtTime(0,this.ctx.currentTime,.08);
         setTimeout(function(){try{old.disconnect();}catch(e){}},280);
       }
       this.master=null;this.playing=false;this.source="";this.resolvedMode="";
-      if(!internal&&"speechSynthesis" in window)try{window.speechSynthesis.cancel();}catch(e){}
       updateSoundButton();
     }
   };
   function updateSoundButton(){
     var btn=document.getElementById("soundBtn");
     if(!btn)return;
-    btn.textContent=Sound.playing?"🔇 Musik & Klänge aus":"🎵 Musik & Klänge an";
+    var christmas=Sound.resolve(settings.musicChoice,currentTheme().id)==="christmas";
+    btn.textContent=Sound.playing
+      ?"🔇 Musik & Klänge aus"
+      :(christmas?"🎄 Weihnachtsmusik an":"🎵 Musik & Klänge an");
     btn.setAttribute("aria-pressed",Sound.playing?"true":"false");
   }
   document.getElementById("soundBtn").addEventListener("click",function(){
-    if(Sound.playing)Sound.stop();
-    else Sound.start(settings.musicChoice,settings.volume,currentTheme().id,"public",true);
+    if(Sound.playing){Sound.stop();return;}
+    var theme=currentTheme();
+    Sound.start(settings.musicChoice,settings.volume,theme.id,"public");
+    /* Near the top in Advent, let Santa's sleigh fly while the music plays. */
+    if(theme.id==="advent"&&settings.intro&&window.scrollY<520)showIntro(theme,true);
   });
 
   /* ---------- Secure admin via GitHub Contents API ---------- */
@@ -1532,7 +1610,7 @@ Montag bis Donnerstag: geschlossen</p>
       setStatusBox(document.getElementById("saveStatus"),"err","Musik ist in der Auswahl ausgeschaltet. Bitte zuerst eine Klangart wählen.");
       return;
     }
-    var ok=Sound.start(draftSettings.musicChoice,draftSettings.volume,themeFor(draftSettings).id,"admin",true);
+    var ok=Sound.start(draftSettings.musicChoice,draftSettings.volume,themeFor(draftSettings).id,"admin");
     setStatusBox(document.getElementById("saveStatus"),ok?"ok":"err",ok?"Klänge laufen als Test. Mit „Test stoppen“ können Sie sie beenden.":"Dieses Gerät konnte die Klänge nicht starten.");
   });
   document.getElementById("stopSoundBtn").addEventListener("click",function(){Sound.stop();});
