@@ -47,6 +47,7 @@
   nav.main{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
   nav.main a{text-decoration:none;color:var(--ink);font-weight:600;padding:10px 12px;border-radius:999px}
   nav.main a:hover{background:var(--surface)}
+  nav.main a[hidden]{display:none!important}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;
     text-decoration:none;font-weight:700;border-radius:999px;padding:14px 24px;font-size:1.05rem;line-height:1.2}
   .btn-wa{background:var(--wa);color:#fff;box-shadow:0 6px 18px rgba(31,170,85,.35)}
@@ -88,6 +89,55 @@
   .svc button{align-self:flex-start;background:none;border:2px solid var(--accent);color:var(--accent);
     font-weight:700;border-radius:999px;padding:9px 18px;cursor:pointer}
   .svc button:hover{background:var(--accent);color:#fff}
+
+  /* Leistungen: Akkordeon */
+  .services-acc{display:flex;flex-direction:column;gap:12px;max-width:900px}
+  .svc-item{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .svc-item.open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 10px 28px rgba(38,48,42,.10)}
+  .svc-item h3{margin:0}
+  .svc-head{width:100%;display:flex;align-items:center;gap:16px;text-align:left;cursor:pointer;
+    background:none;border:0;padding:20px 22px;color:var(--accent);font-family:Georgia,serif;
+    font-size:1.28rem;font-weight:700;line-height:1.25;min-height:4.5rem}
+  .svc-head:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  .svc-head:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 65%,transparent);outline-offset:-3px}
+  .svc-head .ic{font-size:1.9rem;line-height:1;flex:0 0 auto}
+  .svc-head .svc-name{flex:1}
+  .svc-head .chev{flex:0 0 auto;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;
+    border:2px solid var(--accent);font-family:system-ui,sans-serif;font-size:1.35rem;line-height:1;
+    transition:transform .35s ease,background .2s ease,color .2s ease}
+  .svc-item.open .chev{transform:rotate(180deg);background:var(--accent);color:#fff}
+  .svc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;
+    transition:grid-template-rows .38s ease,visibility 0s linear .38s}
+  .svc-item.open .svc-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .38s ease}
+  .svc-panel-inner{overflow:hidden;min-height:0}
+  .svc-panel-body{padding:2px 22px 24px calc(22px + 1.9rem + 16px)}
+  .svc-panel-body p{margin:0 0 18px;color:var(--muted);font-size:1.06rem;max-width:42em}
+  .svc-ask{background:none;border:2px solid var(--accent);color:var(--accent);font-weight:700;
+    border-radius:999px;padding:11px 22px;cursor:pointer;font-size:1.02rem}
+  .svc-ask:hover{background:var(--accent);color:#fff}
+
+  /* Produkte (nur sichtbar, wenn es sichtbare Produkte gibt) */
+  .products{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .product{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    display:flex;flex-direction:column}
+  .product-media{position:relative;aspect-ratio:4/3;background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+  .product-media img{width:100%;height:100%;object-fit:cover}
+  .product-media .placeholder{position:absolute;inset:0;display:grid;place-items:center;font-size:4.2rem}
+  .product-badge{position:absolute;top:14px;left:14px;background:var(--accent2);color:#fff;font-weight:800;
+    border-radius:999px;padding:6px 14px;font-size:.95rem;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .product-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .product-body h3{margin:0 0 6px;font-size:1.32rem;color:var(--accent);line-height:1.25}
+  .product-desc{margin:0 0 14px;color:var(--muted);font-size:1rem;flex:1}
+  .product-avail{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;font-weight:700;
+    font-size:.94rem;border-radius:999px;padding:5px 13px;margin-bottom:12px;
+    background:color-mix(in srgb,var(--wa) 14%,#fff);color:#14532d}
+  .product-avail.pre{background:color-mix(in srgb,var(--gold) 22%,#fff);color:#5b4300}
+  .product-price{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+  .product-price strong{font-family:Georgia,serif;font-size:1.65rem;color:var(--accent)}
+  .product-price span{color:var(--muted);font-weight:650}
+  .product-price .on-request{font-size:1.05rem}
+  .product-order{width:100%}
+  .products-note{color:var(--muted);margin-top:16px;font-size:1rem}
 
   .about{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
   .about img{border-radius:22px;height:100%;min-height:300px;object-fit:cover;width:100%}
@@ -280,6 +330,31 @@
   .steps li{margin-bottom:9px}
   code{background:#fff;border:1px solid var(--line);border-radius:7px;padding:1px 6px;font-size:.94em}
 
+  /* Produkt-Verwaltung im Admin */
+  .product-editor{border:2px solid var(--line);border-radius:20px;padding:20px 22px;margin:18px 0;background:#fff}
+  .product-editor.is-hidden{opacity:.72;border-style:dashed}
+  .product-editor-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .product-editor-head h3{margin:0;color:var(--accent);font-size:1.25rem;flex:1;min-width:180px}
+  .product-state{font-weight:800;font-size:.92rem;border-radius:999px;padding:5px 13px;
+    background:color-mix(in srgb,var(--wa) 14%,#fff);color:#14532d}
+  .is-hidden .product-state{background:#eee7d6;color:var(--muted)}
+  .product-editor .field-grid{margin-top:6px}
+  .product-editor-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px;
+    padding-top:16px;border-top:1px solid var(--line)}
+  .small-btn{border:2px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;
+    border-radius:999px;padding:10px 18px;cursor:pointer;font-size:1rem}
+  .small-btn:hover{background:var(--accent);color:#fff}
+  .small-btn:disabled{opacity:.4;cursor:default}
+  .small-btn:disabled:hover{background:#fff;color:var(--accent)}
+  .small-btn.danger{border-color:var(--accent2);color:var(--accent2)}
+  .small-btn.danger:hover{background:var(--accent2);color:#fff}
+  .small-btn.danger.armed{background:var(--accent2);color:#fff}
+  .product-example{display:flex;gap:16px;align-items:center;background:var(--bg);border:1px dashed var(--line);
+    border-radius:18px;padding:16px 18px;margin-top:16px}
+  .product-example .ex-ic{font-size:2.6rem;line-height:1}
+  .product-example p{margin:0;color:var(--muted)}
+  .product-example strong{color:var(--accent)}
+
   @media (max-width:820px){
     .strip{grid-template-columns:1fr}
     .about,.contact{grid-template-columns:1fr}
@@ -295,12 +370,18 @@
     body{padding-bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     body.admin{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
     .field-grid{grid-template-columns:1fr}
+    .svc-head{padding:18px;font-size:1.18rem;gap:12px}
+    .svc-head .ic{font-size:1.6rem}
+    .svc-panel-body{padding:2px 18px 22px 18px}
+    .products{grid-template-columns:1fr}
+    .product-editor{padding:18px}
     .intro{height:min(58vh,500px)}
     .intro-message{bottom:7%}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .intro-scene *, .intro.show .intro-message{animation:none!important}
+    .svc-panel,.svc-item.open .svc-panel,.svc-head .chev{transition:none}
     .intro-message{opacity:1;transform:translate(-50%,0)}
   }
 </style>
@@ -334,6 +415,7 @@
       </a>
       <nav class="main" aria-label="Hauptnavigation">
         <a href="#leistungen">Leistungen</a>
+        <a href="#produkte" id="navProducts" hidden>Produkte</a>
         <a href="#ueber-uns">Über uns</a>
         <a href="#bewertungen">Bewertungen</a>
         <a href="#kontakt">Kontakt</a>
@@ -365,8 +447,16 @@
     <section id="leistungen">
       <p class="kicker">Was wir für Sie tun</p>
       <h2 class="title" id="servicesTitle">Unsere Leistungen</h2>
-      <p class="lead">Vom ersten Gartenplan bis zum frischen Strauß: Bei uns bekommen Sie alles aus einer Hand – und dazu Tipps vom Chef, der noch vom Fach ist.</p>
-      <div class="services" id="services"></div>
+      <p class="lead">Vom ersten Gartenplan bis zum frischen Strauß: Bei uns bekommen Sie alles aus einer Hand – und dazu Tipps vom Chef, der noch vom Fach ist. Tippen Sie auf eine Leistung, um mehr zu erfahren.</p>
+      <div class="services-acc" id="services"></div>
+    </section>
+
+    <section id="produkte" hidden>
+      <p class="kicker">Aus unserem Laden</p>
+      <h2 class="title" id="productsTitle">Unsere Produkte</h2>
+      <p class="lead" id="productsIntro">Stöbern Sie in Ruhe – bestellen geht ganz einfach per WhatsApp.</p>
+      <div class="products" id="productsGrid"></div>
+      <p class="products-note">So einfach geht’s: Auf „Per WhatsApp bestellen“ tippen – die Nachricht ist schon fertig geschrieben. Sie müssen nur noch auf „Senden“ tippen. Wir melden uns dann bei Ihnen. Abholung in Schäpe, Bezahlung vor Ort.</p>
     </section>
 
     <section id="ueber-uns">
@@ -463,7 +553,7 @@ Montag bis Donnerstag: geschlossen</p>
   <div class="admin-head">
     <a class="back-link" href="#top">← Zurück zur Website</a>
     <h1>🔧 Admin für die Familie</h1>
-    <p>Hier können Sie Überschriften, festliche Gestaltung, Animationen, Musik und Texte ändern. <strong>Sie müssen hier nichts tun</strong> – die Website wechselt ihre Gestaltung von allein passend zur Jahreszeit.</p>
+    <p>Hier können Sie Überschriften, Produkte, festliche Gestaltung, Animationen, Musik und Texte ändern. <strong>Sie müssen hier nichts tun</strong> – die Website wechselt ihre Gestaltung von allein passend zur Jahreszeit.</p>
     <p><strong>Sicher erklärt:</strong> Änderungen für alle Besucher werden nur gespeichert, wenn der geheime <strong>Familien-Schlüssel</strong> eingegeben ist. Ohne Schlüssel kann niemand die öffentliche Website verändern. Eine Vorschau auf diesem Gerät ist möglich, wird aber erst nach dem Speichern für alle sichtbar.</p>
   </div>
 
@@ -544,7 +634,27 @@ Montag bis Donnerstag: geschlossen</p>
     </div>
 
     <div class="admin-card">
-      <h2>📣 4. Hinweis &amp; Öffnungszeiten</h2>
+      <h2>🛍️ 4. Produkte zum Bestellen</h2>
+      <p>Hier können Sie Produkte einstellen, die Besucher per WhatsApp bestellen können – zum Beispiel Sträuße, Pflanzen oder Saisonware. <strong>Solange hier kein sichtbares Produkt steht, erscheint auf der Website gar kein Produkt-Bereich</strong> – die Seite bleibt genau wie bisher.</p>
+      <div class="field-grid">
+        <div><label class="f" for="set-products-title">Überschrift des Produkt-Bereichs</label><input type="text" id="set-products-title" maxlength="80" placeholder="z. B. Unsere Produkte oder Aktuelle Angebote" /></div>
+        <div><label class="f" for="set-products-intro">Einleitungstext</label><input type="text" id="set-products-intro" maxlength="200" placeholder="z. B. Stöbern Sie in Ruhe – bestellen geht einfach per WhatsApp." /></div>
+      </div>
+      <p class="small-note" id="productCount"></p>
+      <div id="productEditorList"></div>
+      <div class="product-example" id="productExample">
+        <span class="ex-ic" aria-hidden="true">💐</span>
+        <p><strong>So könnte ein Produkt aussehen (nur ein Beispiel, wird nicht angezeigt):</strong><br />
+        „Frühlingsstrauß“ – Frisch gebunden mit Tulpen und Narzissen. Preis: <strong>14,50 €</strong> pro Strauß, Etikett „Saison“. Besucher tippen auf „Per WhatsApp bestellen“ und die Nachricht mit Name, Beschreibung und Preis ist schon fertig geschrieben.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-call" id="addProductBtn">➕ Produkt hinzufügen</button>
+      </div>
+      <p class="small-note">Tipp: Ein Foto ist nicht nötig – ohne Foto zeigt die Website ein freundliches Blatt-Symbol. Wenn Sie ein Foto möchten, fügen Sie den Internet-Link (Adresse) zum Bild ein, zum Beispiel von Ihrer Facebook-Seite. Preis können Sie frei schreiben, z. B. „12,50 €“, „ab 9 €“ oder leer lassen für „Preis auf Anfrage“.</p>
+    </div>
+
+    <div class="admin-card">
+      <h2>📣 5. Hinweis &amp; Öffnungszeiten</h2>
       <label class="switch"><input type="checkbox" id="announceToggle" /> Hinweis oben auf der Website anzeigen</label>
       <label class="f" for="set-announce">Hinweistext</label>
       <input type="text" id="set-announce" maxlength="140" placeholder="z. B. Frohe Feiertage! Am 25.12. geschlossen." />
@@ -553,7 +663,7 @@ Montag bis Donnerstag: geschlossen</p>
     </div>
 
     <div class="admin-card">
-      <h2>🎵 5. Musik &amp; Klänge</h2>
+      <h2>🎵 6. Musik &amp; Klänge</h2>
       <p>Musik startet nie von allein – Besucher tippen zuerst auf den Musik-Knopf. Das ist eine Regel aller Handys und Browser. Zu Weihnachten spielt dann die Weihnachtsmusik „Merry Christmas“ sanft in Schleife.</p>
       <div class="row">
         <label class="switch"><input type="checkbox" id="soundEnabled" /> Musik-Knopf auf der Website anzeigen</label>
@@ -597,6 +707,7 @@ Montag bis Donnerstag: geschlossen</p>
       <li><strong>Nur diese Website:</strong> Der Schlüssel gilt nur für das <code>garten-klang</code>-Repository und kann keine anderen Projekte ändern.</li>
       <li><strong>Auf dem Gerät:</strong> Nach dem Anmelden bleibt der Schlüssel nur in diesem Browser gespeichert. Mit „Schlüssel entfernen / abmelden“ wird er gelöscht.</li>
       <li><strong>Speichern:</strong> Gespeicherte Einstellungen landen in der Datei <code>settings.json</code> und sind nach etwa einer Minute für alle Besucher sichtbar.</li>
+      <li><strong>Produkte:</strong> Produkte werden oben unter „Produkte zum Bestellen“ gepflegt und mit denselben Einstellungen gespeichert. Bestellungen kommen als WhatsApp-Nachricht aufs Handy – es gibt keinen Warenkorb und keine Online-Bezahlung.</li>
       <li><strong>Kostenlos:</strong> Die Website läuft auf GitHub Pages. Es gibt keine Rechnung und nichts zu verlängern.</li>
       <li><strong>Kaputt machen geht kaum:</strong> „Änderungen verwerfen“ stellt die zuletzt gespeicherte Fassung wieder her; „Auf Standard zurücksetzen“ bereitet die ursprüngliche Fassung als Vorschau vor.</li>
     </ul>
@@ -640,6 +751,7 @@ Montag bis Donnerstag: geschlossen</p>
     heroSubtitle:"Ihr Familienbetrieb für Gartengestaltung, Gartenpflege und Floristik in Schäpe bei Beelitz – persönliche Beratung, ehrliche Arbeit, frische Ware.",
     headers:{
       services:"Unsere Leistungen",
+      products:"Unsere Produkte",
       about:"Thomas Klink & Team",
       gallery:"So kann Ihr Garten blühen",
       reviews:"Das sagen unsere Kunden",
@@ -648,7 +760,9 @@ Montag bis Donnerstag: geschlossen</p>
     soundEnabled:true,
     soundProminent:true,
     musicChoice:"auto",
-    volume:35
+    volume:35,
+    productsIntro:"Stöbern Sie in Ruhe – bestellen geht ganz einfach per WhatsApp.",
+    products:[]
   };
 
   function clone(obj){return JSON.parse(JSON.stringify(obj));}
@@ -656,6 +770,32 @@ Montag bis Donnerstag: geschlossen</p>
     if(typeof value!=="string")return fallback;
     var text=value.slice(0,max||300);
     return text.trim()?text:fallback;
+  }
+  function cleanImageUrl(value){
+    if(typeof value!=="string")return "";
+    var url=value.trim().slice(0,500);
+    if(!url)return "";
+    try{
+      var parsed=new URL(url);
+      if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return "";
+      return parsed.href;
+    }catch(e){return "";}
+  }
+  function sanitizeProducts(input){
+    if(!Array.isArray(input))return [];
+    return input.slice(0,60).map(function(item){
+      var p=(item&&typeof item==="object")?item:{};
+      return {
+        name:typeof p.name==="string"?p.name.slice(0,80):"",
+        description:typeof p.description==="string"?p.description.slice(0,300):"",
+        price:typeof p.price==="string"?p.price.slice(0,40):"",
+        priceNote:typeof p.priceNote==="string"?p.priceNote.slice(0,60):"",
+        image:cleanImageUrl(p.image),
+        badge:typeof p.badge==="string"?p.badge.slice(0,30):"",
+        availability:(p.availability==="lager"||p.availability==="vorbestellen")?p.availability:"",
+        visible:p.visible!==false
+      };
+    });
   }
   function sanitizeSettings(input){
     var out=clone(DEFAULT_SETTINGS), src=(input&&typeof input==="object")?input:{};
@@ -676,6 +816,8 @@ Montag bis Donnerstag: geschlossen</p>
     if(["auto","christmas","snowy","garden","bells","birdsong","off"].indexOf(src.musicChoice)>=0)out.musicChoice=src.musicChoice;
     if(src.musicChoice==="santa")out.musicChoice="christmas"; /* older saved setting */
     if(typeof src.volume==="number"&&isFinite(src.volume))out.volume=Math.max(0,Math.min(100,Math.round(src.volume)));
+    out.productsIntro=cleanText(src.productsIntro,DEFAULT_SETTINGS.productsIntro,200);
+    out.products=sanitizeProducts(src.products);
     return out;
   }
 
@@ -808,6 +950,9 @@ Montag bis Donnerstag: geschlossen</p>
     heroTitle.textContent=settings.heroTitle;heroTitle.style.whiteSpace="pre-line";
     document.getElementById("heroSubtitle").textContent=settings.heroSubtitle;
     document.getElementById("servicesTitle").textContent=settings.headers.services;
+    document.getElementById("productsTitle").textContent=settings.headers.products;
+    document.getElementById("productsIntro").textContent=settings.productsIntro;
+    renderProducts();
     document.getElementById("aboutTitle").textContent=settings.headers.about;
     document.getElementById("galleryTitle").textContent=settings.headers.gallery;
     document.getElementById("reviewsTitle").textContent=settings.headers.reviews;
@@ -859,22 +1004,150 @@ Montag bis Donnerstag: geschlossen</p>
     ["🚜","Baggerarbeiten & Gartenhäuser","Erdarbeiten, Gartenhäuser und Ausbesserungen aller Art – zuverlässig und aus einer Hand.","Baggerarbeiten / Sonstiges"]
   ];
   var svcWrap=document.getElementById("services"),topicSel=document.getElementById("cf-topic");
-  SERVICES.forEach(function(s){
-    var div=document.createElement("div");div.className="svc";
-    div.innerHTML='<div class="ic" aria-hidden="true"></div><h3></h3><p></p>';
-    div.children[0].textContent=s[0];div.children[1].textContent=s[1];div.children[2].textContent=s[2];
-    var b=document.createElement("button");b.type="button";b.textContent="Anfragen →";
-    b.setAttribute("aria-label",s[1]+" anfragen");
-    b.addEventListener("click",function(){
+  var svcItems=[];
+  function setServiceOpen(item,open){
+    item.root.classList.toggle("open",open);
+    item.head.setAttribute("aria-expanded",open?"true":"false");
+    item.panel.setAttribute("aria-hidden",open?"false":"true");
+    item.ask.tabIndex=open?0:-1;
+  }
+  SERVICES.forEach(function(s,index){
+    var item=document.createElement("div");item.className="svc-item";
+    var heading=document.createElement("h3");
+    var head=document.createElement("button");head.type="button";head.className="svc-head";
+    head.id="svc-head-"+index;
+    head.setAttribute("aria-controls","svc-panel-"+index);
+    var ic=document.createElement("span");ic.className="ic";ic.setAttribute("aria-hidden","true");ic.textContent=s[0];
+    var name=document.createElement("span");name.className="svc-name";name.textContent=s[1];
+    var chev=document.createElement("span");chev.className="chev";chev.setAttribute("aria-hidden","true");chev.textContent="⌄";
+    head.appendChild(ic);head.appendChild(name);head.appendChild(chev);
+    heading.appendChild(head);
+
+    var panel=document.createElement("div");panel.className="svc-panel";panel.id="svc-panel-"+index;
+    panel.setAttribute("role","region");panel.setAttribute("aria-labelledby",head.id);
+    var inner=document.createElement("div");inner.className="svc-panel-inner";
+    var body=document.createElement("div");body.className="svc-panel-body";
+    var desc=document.createElement("p");desc.textContent=s[2];
+    var ask=document.createElement("button");ask.type="button";ask.className="svc-ask";ask.textContent="Anfragen →";
+    ask.setAttribute("aria-label",s[1]+" anfragen");
+    ask.addEventListener("click",function(){
       topicSel.value=s[3];
       document.getElementById("kontakt").scrollIntoView({behavior:reduced?"auto":"smooth"});
       setTimeout(function(){document.getElementById("cf-body").focus({preventScroll:true});},reduced?50:650);
     });
-    div.appendChild(b);svcWrap.appendChild(div);
+    body.appendChild(desc);body.appendChild(ask);
+    inner.appendChild(body);panel.appendChild(inner);
+    item.appendChild(heading);item.appendChild(panel);
+    svcWrap.appendChild(item);
+
+    var entry={root:item,head:head,panel:panel,ask:ask};
+    svcItems.push(entry);
+    setServiceOpen(entry,index===0);
+    head.addEventListener("click",function(){
+      var willOpen=!item.classList.contains("open");
+      svcItems.forEach(function(other){setServiceOpen(other,false);});
+      if(willOpen)setServiceOpen(entry,true);
+    });
+
     var o=document.createElement("option");o.value=s[3];o.textContent=s[1];topicSel.appendChild(o);
   });
   var other=document.createElement("option");other.value="Sonstiges";other.textContent="Sonstiges / Frage";topicSel.appendChild(other);
   function waLink(text){return "https://wa.me/"+WA+"?text="+encodeURIComponent(text);}
+
+  /* ---------- Produkte: nur sichtbar, wenn es sichtbare Produkte gibt ---------- */
+  function visibleProducts(){
+    return (settings.products||[]).filter(function(p){return p.visible&&p.name.trim();});
+  }
+  function productOrderMessage(p){
+    var lines=["Hallo Garten-Klang!","Ich interessiere mich für dieses Produkt:","🌿 "+p.name.trim()];
+    if(p.description.trim())lines.push("Beschreibung: "+p.description.trim());
+    if(p.price.trim()){
+      lines.push("Preis: "+p.price.trim()+(p.priceNote.trim()?" ("+p.priceNote.trim()+")":""));
+    }else{
+      lines.push("Preis: auf Anfrage");
+    }
+    if(p.availability==="lager")lines.push("Auf der Website steht: Auf Lager.");
+    if(p.availability==="vorbestellen")lines.push("Auf der Website steht: Vorbestellen.");
+    lines.push("Anzahl: ___");
+    lines.push("Mein Name: ___");
+    lines.push("Ist das noch verfügbar? Viele Grüße");
+    return lines.join("\n");
+  }
+  function renderProducts(){
+    var section=document.getElementById("produkte");
+    var nav=document.getElementById("navProducts");
+    var grid=document.getElementById("productsGrid");
+    if(!section||!grid)return;
+    var items=visibleProducts();
+    section.hidden=items.length===0;
+    if(nav)nav.hidden=items.length===0;
+    grid.textContent="";
+    items.forEach(function(p){
+      var card=document.createElement("article");card.className="product";
+
+      var media=document.createElement("div");media.className="product-media";
+      function showPlaceholder(){
+        media.textContent="";
+        var ph=document.createElement("span");ph.className="placeholder";
+        ph.setAttribute("aria-hidden","true");ph.textContent="🌿";
+        media.appendChild(ph);
+        if(p.badge.trim())media.appendChild(badgeEl);
+      }
+      var badgeEl=null;
+      if(p.badge.trim()){
+        badgeEl=document.createElement("span");badgeEl.className="product-badge";
+        badgeEl.textContent=p.badge.trim();
+      }
+      if(p.image){
+        var img=document.createElement("img");
+        img.src=p.image;img.alt=p.name.trim();img.loading="lazy";
+        img.addEventListener("error",showPlaceholder);
+        media.appendChild(img);
+        if(badgeEl)media.appendChild(badgeEl);
+      }else{
+        showPlaceholder();
+      }
+      card.appendChild(media);
+
+      var body=document.createElement("div");body.className="product-body";
+      var title=document.createElement("h3");title.textContent=p.name.trim();
+      body.appendChild(title);
+      if(p.description.trim()){
+        var desc=document.createElement("p");desc.className="product-desc";
+        desc.textContent=p.description.trim();body.appendChild(desc);
+      }
+      if(p.availability){
+        var avail=document.createElement("span");
+        avail.className="product-avail"+(p.availability==="vorbestellen"?" pre":"");
+        avail.textContent=p.availability==="lager"?"✓ Auf Lager":"🕙 Vorbestellen";
+        body.appendChild(avail);
+      }
+      var priceRow=document.createElement("div");priceRow.className="product-price";
+      if(p.price.trim()){
+        var price=document.createElement("strong");price.textContent=p.price.trim();
+        priceRow.appendChild(price);
+        if(p.priceNote.trim()){
+          var note=document.createElement("span");note.textContent=p.priceNote.trim();
+          priceRow.appendChild(note);
+        }
+      }else{
+        var onRequest=document.createElement("span");onRequest.className="on-request";
+        onRequest.textContent="Preis auf Anfrage"+(p.priceNote.trim()?" · "+p.priceNote.trim():"");
+        priceRow.appendChild(onRequest);
+      }
+      body.appendChild(priceRow);
+
+      var order=document.createElement("a");
+      order.className="btn btn-wa product-order";
+      order.href=waLink(productOrderMessage(p));
+      order.target="_blank";order.rel="noopener";
+      order.textContent="💬 Per WhatsApp bestellen";
+      order.setAttribute("aria-label",p.name.trim()+" per WhatsApp bestellen");
+      body.appendChild(order);
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+  }
   var hello="Hallo Garten-Klang! Ich habe eine Frage und würde mich über eine Rückmeldung freuen.";
   document.getElementById("heroWa").href=waLink(hello);
   document.getElementById("fabWa").href=waLink(hello);
@@ -1495,6 +1768,168 @@ Montag bis Donnerstag: geschlossen</p>
     document.getElementById("volumeValue").textContent=draftSettings.volume+" %";
     updateDirtyUI();
   }
+  /* ---------- Produkt-Verwaltung im Admin ---------- */
+  function updateProductCount(){
+    var list=draftSettings.products||[];
+    var visible=list.filter(function(p){return p.visible&&p.name.trim();}).length;
+    var el=document.getElementById("productCount");
+    if(el){
+      el.textContent=list.length===0
+        ?"Noch keine Produkte – auf der Website ist deshalb kein Produkt-Bereich zu sehen."
+        :list.length+(list.length===1?" Produkt":" Produkte")+", davon "+visible+" auf der Website sichtbar."+
+          (visible===0?" Solange keines sichtbar ist, erscheint kein Produkt-Bereich auf der Website.":"");
+    }
+    var example=document.getElementById("productExample");
+    if(example)example.hidden=list.length>0;
+  }
+  function productField(index,field,label,options){
+    options=options||{};
+    var wrap=document.createElement("div");
+    if(options.wide)wrap.className="wide";
+    var id="prod-"+index+"-"+field;
+    var lab=document.createElement("label");lab.className="f";lab.htmlFor=id;lab.textContent=label;
+    wrap.appendChild(lab);
+    var input;
+    if(options.textarea){
+      input=document.createElement("textarea");input.rows=2;
+    }else if(options.select){
+      input=document.createElement("select");
+      options.select.forEach(function(opt){
+        var o=document.createElement("option");o.value=opt[0];o.textContent=opt[1];input.appendChild(o);
+      });
+    }else{
+      input=document.createElement("input");input.type="text";
+    }
+    input.id=id;
+    if(options.maxlength)input.maxLength=options.maxlength;
+    if(options.placeholder)input.placeholder=options.placeholder;
+    input.value=draftSettings.products[index][field]||"";
+    input.addEventListener(options.select?"change":"input",function(){
+      if(!draftSettings.products[index])return;
+      draftSettings.products[index][field]=this.value;
+      markDraftChanged("Produkt-Vorschau auf diesem Gerät – noch nicht für alle Besucher gespeichert.");
+      updateProductCount();
+      if(field==="name"){
+        var head=document.getElementById("prod-head-"+index);
+        if(head)head.textContent=this.value.trim()||("Produkt "+(index+1)+" (noch ohne Namen)");
+      }
+    });
+    wrap.appendChild(input);
+    if(options.hint){
+      var hint=document.createElement("p");hint.className="small-note";hint.textContent=options.hint;
+      wrap.appendChild(hint);
+    }
+    return wrap;
+  }
+  function renderProductEditor(focusIndex,focusSelector){
+    var listEl=document.getElementById("productEditorList");
+    if(!listEl)return;
+    listEl.textContent="";
+    (draftSettings.products||[]).forEach(function(p,index){
+      var card=document.createElement("div");
+      card.className="product-editor"+(p.visible?"":" is-hidden");
+
+      var head=document.createElement("div");head.className="product-editor-head";
+      var title=document.createElement("h3");title.id="prod-head-"+index;
+      title.textContent=p.name.trim()||("Produkt "+(index+1)+" (noch ohne Namen)");
+      var state=document.createElement("span");state.className="product-state";
+      state.textContent=p.visible?"👁️ Sichtbar":"🙈 Versteckt";
+      head.appendChild(title);head.appendChild(state);
+      card.appendChild(head);
+
+      var fields=document.createElement("div");fields.className="field-grid";
+      fields.appendChild(productField(index,"name","Name des Produkts",{maxlength:80,placeholder:"z. B. Frühlingsstrauß"}));
+      fields.appendChild(productField(index,"badge","Etikett (optional)",{maxlength:30,placeholder:"z. B. Neu, Saison oder Nur wenige da"}));
+      fields.appendChild(productField(index,"description","Beschreibung",{textarea:true,wide:true,maxlength:300,placeholder:"z. B. Frisch gebunden mit Tulpen und Narzissen."}));
+      fields.appendChild(productField(index,"price","Preis (optional)",{maxlength:40,placeholder:"z. B. 14,50 € oder ab 9 €"}));
+      fields.appendChild(productField(index,"priceNote","Preis-Zusatz (optional)",{maxlength:60,placeholder:"z. B. pro Stück, pro Strauß oder statt 18 €"}));
+      fields.appendChild(productField(index,"availability","Verfügbarkeit",{select:[
+        ["","Nicht anzeigen"],
+        ["lager","✓ Auf Lager"],
+        ["vorbestellen","🕙 Vorbestellen"]
+      ]}));
+      fields.appendChild(productField(index,"image","Foto-Link (optional)",{
+        maxlength:500,placeholder:"https://… (Adresse zum Bild)",
+        hint:"Leer lassen ist völlig in Ordnung – dann zeigt die Website ein Blatt-Symbol."
+      }));
+      card.appendChild(fields);
+
+      var actions=document.createElement("div");actions.className="product-editor-actions";
+      var visLabel=document.createElement("label");visLabel.className="switch";
+      var vis=document.createElement("input");vis.type="checkbox";vis.checked=!!p.visible;
+      vis.addEventListener("change",function(){
+        if(!draftSettings.products[index])return;
+        draftSettings.products[index].visible=this.checked;
+        markDraftChanged(this.checked
+          ?"Produkt ist in der Vorschau sichtbar – noch nicht für alle Besucher gespeichert."
+          :"Produkt ist in der Vorschau versteckt – noch nicht für alle Besucher gespeichert.");
+        renderProductEditor(index,".switch input");
+      });
+      visLabel.appendChild(vis);
+      visLabel.appendChild(document.createTextNode(" Auf der Website zeigen"));
+      actions.appendChild(visLabel);
+
+      function moveButton(label,delta,disabled){
+        var b=document.createElement("button");b.type="button";b.className="small-btn";
+        b.textContent=label;b.disabled=disabled;
+        b.setAttribute("aria-label","Produkt "+(index+1)+(delta<0?" nach oben":" nach unten")+" verschieben");
+        b.addEventListener("click",function(){
+          var target=index+delta;
+          if(target<0||target>=draftSettings.products.length)return;
+          var tmp=draftSettings.products[index];
+          draftSettings.products[index]=draftSettings.products[target];
+          draftSettings.products[target]=tmp;
+          markDraftChanged("Reihenfolge ist Vorschau – noch nicht für alle Besucher gespeichert.");
+          renderProductEditor(target,delta<0?".move-up":".move-down");
+        });
+        b.classList.add(delta<0?"move-up":"move-down");
+        return b;
+      }
+      actions.appendChild(moveButton("⬆️ Nach oben",-1,index===0));
+      actions.appendChild(moveButton("⬇️ Nach unten",1,index===draftSettings.products.length-1));
+
+      var del=document.createElement("button");del.type="button";del.className="small-btn danger";
+      del.textContent="🗑️ Löschen";
+      var armed=false,armTimer=null;
+      del.addEventListener("click",function(){
+        if(!armed){
+          armed=true;
+          del.classList.add("armed");
+          del.textContent="Wirklich löschen? Noch einmal tippen";
+          armTimer=setTimeout(function(){
+            armed=false;del.classList.remove("armed");del.textContent="🗑️ Löschen";
+          },5000);
+          return;
+        }
+        clearTimeout(armTimer);
+        draftSettings.products.splice(index,1);
+        markDraftChanged("Produkt gelöscht (Vorschau) – erst nach dem Speichern gilt das für alle Besucher.");
+        renderProductEditor();
+      });
+      actions.appendChild(del);
+      card.appendChild(actions);
+      listEl.appendChild(card);
+    });
+    updateProductCount();
+    if(typeof focusIndex==="number"&&focusSelector){
+      var cards=listEl.querySelectorAll(".product-editor");
+      var target=cards[focusIndex]&&cards[focusIndex].querySelector(focusSelector);
+      if(target)target.focus();
+    }
+  }
+  document.getElementById("addProductBtn").addEventListener("click",function(){
+    if((draftSettings.products||[]).length>=60){
+      setStatusBox(document.getElementById("saveStatus"),"err","Mehr als 60 Produkte sind nicht möglich. Bitte zuerst ein altes Produkt löschen.");
+      return;
+    }
+    draftSettings.products.push({
+      name:"",description:"",price:"",priceNote:"",image:"",badge:"",
+      availability:"",visible:true
+    });
+    markDraftChanged("Neues Produkt hinzugefügt. Bitte Namen eintragen – sichtbar wird es erst nach dem Speichern.");
+    renderProductEditor(draftSettings.products.length-1,"input[type='text']");
+  });
+
   function populateAdmin(){
     document.getElementById("set-hero-title").value=draftSettings.heroTitle;
     document.getElementById("set-hero-subtitle").value=draftSettings.heroSubtitle;
@@ -1505,6 +1940,9 @@ Montag bis Donnerstag: geschlossen</p>
     document.getElementById("set-contact-title").value=draftSettings.headers.contact;
     document.getElementById("set-announce").value=draftSettings.announce;
     document.getElementById("set-hours").value=draftSettings.hours;
+    document.getElementById("set-products-title").value=draftSettings.headers.products;
+    document.getElementById("set-products-intro").value=draftSettings.productsIntro;
+    renderProductEditor();
     syncAdminControls();
   }
   function bindText(id,setter){
@@ -1528,6 +1966,8 @@ Montag bis Donnerstag: geschlossen</p>
   bindText("set-contact-title",function(v){draftSettings.headers.contact=v;});
   bindText("set-announce",function(v){draftSettings.announce=v;});
   bindText("set-hours",function(v){draftSettings.hours=v;});
+  bindText("set-products-title",function(v){draftSettings.headers.products=v;});
+  bindText("set-products-intro",function(v){draftSettings.productsIntro=v;});
   bindCheck("introToggle",function(v){draftSettings.intro=v;});
   bindCheck("animToggle",function(v){draftSettings.anim=v;});
   bindCheck("announceToggle",function(v){draftSettings.announceOn=v;});
