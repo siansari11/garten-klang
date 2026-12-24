@@ -1,26 +1,61 @@
 {
+  "version": 1,
+  "theme": "auto",
+  "intro": true,
   "anim": true,
+  "density": 2,
   "announce": "",
   "announceOn": true,
-  "density": 2,
+  "hours": "Freitag: 10:00–18:00 Uhr\nSamstag: 10:00–15:00 Uhr\nSonntag: 10:00–14:00 Uhr\nMontag bis Donnerstag: geschlossen",
+  "heroTitle": "Gärten mit Herz,\nBlumen mit Seele.",
+  "heroSubtitle": "Ihr Familienbetrieb für Gartengestaltung, Gartenpflege und Floristik in Schäpe bei Beelitz – persönliche Beratung, ehrliche Arbeit, frische Ware.",
   "headers": {
+    "services": "Unsere Leistungen",
+    "products": "Unsere Produkte",
     "about": "Thomas Klink & Team",
-    "contact": "Schreiben Sie uns einfach",
     "gallery": "So kann Ihr Garten blühen",
     "reviews": "Das sagen unsere Kunden",
-    "services": "Unsere Leistungen",
-    "products": "Unsere Produkte"
+    "contact": "Schreiben Sie uns einfach"
   },
-  "heroSubtitle": "Ihr Familienbetrieb für Gartengestaltung, Gartenpflege und Floristik in Schäpe bei Beelitz – persönliche Beratung, ehrliche Arbeit, frische Ware.",
-  "heroTitle": "Gärten mit Herz,\nBlumen mit Seele.",
-  "hours": "Freitag: 10:00–18:00 Uhr\nSamstag: 10:00–15:00 Uhr\nSonntag: 10:00–14:00 Uhr\nMontag bis Donnerstag: geschlossen",
-  "intro": true,
-  "musicChoice": "auto",
   "soundEnabled": true,
   "soundProminent": true,
-  "theme": "auto",
-  "version": 1,
+  "musicChoice": "auto",
   "volume": 35,
   "productsIntro": "Stöbern Sie in Ruhe – bestellen geht ganz einfach per WhatsApp.",
-  "products": []
+  "products": [
+    {
+      "name": "",
+      "description": "",
+      "price": "25",
+      "priceNote": "",
+      "image": "images/products/produkt-1798126029368-0.jpg",
+      "imageLink": "",
+      "badge": "",
+      "availability": "",
+      "visible": true,
+      "id": "pmy1pr0vg5oj7"
+    },
+    {
+      "name": "Romantische handgemalene Blumenvase",
+      "description": "",
+      "price": "",
+      "priceNote": "",
+      "image": "",
+      "imageLink": "",
+      "badge": "",
+      "availability": "",
+      "visible": true
+    },
+    {
+      "name": "",
+      "description": "",
+      "price": "",
+      "priceNote": "",
+      "image": "",
+      "imageLink": "",
+      "badge": "",
+      "availability": "",
+      "visible": true
+    }
+  ]
 }
